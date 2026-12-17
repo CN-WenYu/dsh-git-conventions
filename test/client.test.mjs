@@ -190,7 +190,7 @@ test('registers a settings section, which is what shows in the settings navigati
   const app = mount();
   // Regression: registering only a Plugins-page tab removes the entry from the
   // settings navigation rail entirely.
-  assert.equal(JSON.stringify(app.injectedSlots), JSON.stringify(['settings.section']));
+  assert.deepEqual(app.injectedSlots, ['settings.section.icon', 'settings.section']);
   assert.equal(app.registered.name, 'settings.section');
   assert.equal(app.registered.id, 'git-conventions');
   assert.equal(app.registered.order, 500);
@@ -212,41 +212,36 @@ test('every label, heading and button carries visible text', () => {
   for (const text of visible) assert.ok(String(text).trim().length > 0, 'a rendered text node is empty');
 });
 
-test('the settings rail entry gets its own icon and cleans up on unload', () => {
-  // The host picks rail glyphs from a hardcoded id table and settings.section has
-  // no icon option, so the plugin marks its rendered row directly.
-  const row = (text) => ({
-    textContent: text,
-    attributes: new Set(),
-    querySelector: () => ({ textContent: text }),
-    setAttribute(name) { this.attributes.add(name); },
-    removeAttribute(name) { this.attributes.delete(name); }
-  });
-  const own = row('Git conventions');
-  const other = row('Models');
-  const rows = [own, other];
-  const app = mount({
-    document: {
-      body: {},
-      querySelector: () => null,
-      querySelectorAll: () => rows,
-      getElementById: () => null,
-      createElement: () => ({ dataset: {}, setAttribute() {}, removeAttribute() {}, remove() {} }),
-      head: { appendChild() {} }
-    },
-    MutationObserver: class {
-      observe() {}
-      disconnect() {}
-    },
-    // The rail matches on the localized title, so the dictionary must resolve.
-    localeTitle: 'Git conventions'
-  });
-  assert.ok(own.attributes.has('data-git-conventions-nav-icon'));
-  assert.equal(other.attributes.has('data-git-conventions-nav-icon'), false);
+test('the settings rail entry registers its own glyph through settings.section.icon', () => {
+  // DSH 0.3 renders nav glyphs from the official `settings.section.icon` slot,
+  // keyed by the matching settings.section id. Registering there replaces the
+  // host's generic gear; no DOM marking or MutationObserver is involved.
+  const app = mount();
+  assert.deepEqual(app.injectedSlots, ['settings.section.icon', 'settings.section']);
+  const icon = app.registrations.find((entry) => entry.options.name === 'settings.section.icon');
+  assert.ok(icon, 'an icon registration must exist');
+  assert.equal(icon.options.id, 'git-conventions');
+  assert.equal(typeof icon.component, 'function');
+  assert.equal(app.observers.length, 0, 'no MutationObserver should be created');
+  assert.equal(app.styles.length, 1, 'only the page stylesheet is injected');
+});
 
-  // Unloading releases the mark so a stale style can never survive a reload.
-  app.dispose();
-  assert.equal(own.attributes.has('data-git-conventions-nav-icon'), false);
+test('the icon component draws the branch mark at the requested size in currentColor', () => {
+  const app = mount();
+  const icon = app.registrations.find((entry) => entry.options.name === 'settings.section.icon');
+  const tree = icon.component({ size: 16, active: false });
+  assert.equal(tree.type, 'svg');
+  assert.equal(tree.props.width, 16);
+  assert.equal(tree.props.height, 16);
+  assert.equal(tree.props.viewBox, '0 0 24 24');
+  assert.equal(tree.props.stroke, 'currentColor');
+  assert.equal(tree.props.fill, 'none');
+  assert.equal(tree.props['aria-hidden'], 'true');
+  const path = findWhere(tree, (node) => node.type === 'path')[0];
+  assert.ok(path, 'branch path is rendered');
+  assert.equal(findAll(tree, 'circle').length, 3);
+  // Without an owner size the glyph still renders at the rail's 16px scale.
+  assert.equal(icon.component({}).props.width, 16);
 });
 
 test('the sticky bar keeps non-negative insets and a spacing shell', () => {
@@ -292,11 +287,13 @@ test('the header action and the footer act on the same draft', async () => {
   assert.equal(store.dirty(), false, 'a successful save clears the draft for both buttons');
 });
 
-test('the icon style travels with the plugin so the rail mark can render', () => {
-  const css = mount().styles.map((el) => el.textContent || '').join('\n');
-  // The mark alone renders nothing; the ::before mask rule must be injected too.
-  assert.match(css, /data-git-conventions-nav-icon\]>svg\{display:none\}/);
-  assert.match(css, /data-git-conventions-nav-icon\]::before\{[^}]*mask:/);
+test('the page stylesheet is the only style the plugin injects', () => {
+  const app = mount();
+  const styles = app.styles.map((el) => el.textContent || '').join('\n');
+  // The icon is a slot-rendered SVG now; the old mask/CSS-marker rules must be
+  // gone so nothing hides the host's glyph container or duplicates the icon.
+  assert.doesNotMatch(styles, /data-git-conventions-nav-icon/);
+  assert.doesNotMatch(styles, /::before\{content:""/);
 });
 
 test('the layout follows the host spacing scale', () => {
@@ -407,7 +404,7 @@ test('unready and read-only hosts render a notice instead of an editable form', 
 
 test('the section is registered during apply', () => {
   mount({ served: false });
-  let injected = false;
+  let injected = [];
   let plugin;
   runInNewContext(SOURCE, {
     window: { __ModuleLoader__: { load: ({ factory }) => { plugin = factory(() => ({})); } } },
@@ -417,8 +414,8 @@ test('the section is registered during apply', () => {
   plugin.apply({
     locale: { bind: () => (key) => key, register: () => () => {} },
     configForms: { get: () => ({}), whileServed: (ids, register) => register(new Set(ids)) },
-    slots: { inject: () => { injected = true; }, register: () => undefined },
+    slots: { inject: (name, fn) => { injected.push(name); fn(); }, register: () => undefined },
     effect: (fn) => fn()
   });
-  assert.equal(injected, true);
+  assert.deepEqual(injected, ['settings.section.icon', 'settings.section']);
 });

@@ -1,7 +1,10 @@
 {
   "name": "dsh-git-conventions",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Enforce configurable git commit / push / PR conventions for DeepSeek Harness agents",
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
   "author": "\u96e8\u679c (cn_wenyu)",
   "homepage": "https://github.com/CN-WenYu/dsh-git-conventions#readme",
   "repository": {
@@ -36,7 +39,8 @@
     "client": {
       "inject": [
         "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-settings"
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots"
       ],
       "platform": "web"
     }

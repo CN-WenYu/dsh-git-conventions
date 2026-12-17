@@ -1,8 +1,10 @@
 # dsh-git-conventions
 
-Built for DSH `0.2.1-rc.2` (`@deepseek-ai/dsh` ≥ 0.2.1-rc.2 < 0.3.0).
+Built for DSH `0.3.0-rc.3` (`engines.dsh: ^0.3.0-rc.3`).
 
-Upgrading from `0.1.x`: configuration moved from a **standalone settings namespace** to the **plugin entry's own `Config` schema**. Stored `0.1.x` values are no longer read — re-enter and save them once under Settings → Git conventions. The page keeps its place: a standalone entry at the end of the settings navigation rail. The `0.1.x` DOM patch that injected the nav icon was removed in favour of the host default icon.
+Upgrading from `0.2.x`: the settings page and its configuration fields are unchanged; the plugin still uses its own `Config` schema. The branch glyph in the navigation rail is now contributed through the host's official `settings.section.icon` slot (matched by the `settings.section` id) instead of marking nav rows with a `MutationObserver` and a CSS mask.
+
+Upgrading from `0.1.x`: configuration moved from a **standalone settings namespace** to the **plugin entry's own `Config` schema**. Stored `0.1.x` values are no longer read — re-enter and save them once under Settings → Git conventions. The page keeps its place: a standalone entry at the end of the settings navigation rail.
 
 [简体中文](./README.md) | **English**
 

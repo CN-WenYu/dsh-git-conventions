@@ -1,8 +1,10 @@
 # dsh-git-conventions
 
-适配 DSH `0.2.1-rc.2`（`@deepseek-ai/dsh` ≥ 0.2.1-rc.2 < 0.3.0）。
+适配 DSH `0.3.0-rc.3`（`engines.dsh: ^0.3.0-rc.3`）。
 
-从 `0.1.x` 升级：配置已从旧版**独立的 settings namespace**迁移到**插件条目自身的 `Config` schema**。旧配置不会再被读取，请在「设置 → Git 规范」重新填写并保存一次。设置页位置不变，仍是设置面板左栏的独立一项（排在各项末尾）；`0.1.x` 用于注入导航图标的 DOM 补丁已移除，改用宿主默认图标。
+从 `0.2.x` 升级：设置页位置与配置字段不变，继续沿用插件条目自身的 `Config` schema。导航栏的分支图标改为通过宿主官方的 `settings.section.icon` 槽注册（按 `settings.section` 的 `id` 匹配），不再用 `MutationObserver` 给导航行打标记或注入 CSS 掩码。
+
+从 `0.1.x` 升级：配置已从旧版**独立的 settings namespace**迁移到**插件条目自身的 `Config` schema**。旧配置不会再被读取，请在「设置 → Git 规范」重新填写并保存一次。设置页位置不变，仍是设置面板左栏的独立一项（排在各项末尾）。
 
 **简体中文** | [English](./README.en.md)
 
