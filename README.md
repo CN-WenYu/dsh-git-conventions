@@ -1,6 +1,8 @@
 # dsh-git-conventions
 
-适配 DSH `0.3.0-rc.3`（`engines.dsh: ^0.3.0-rc.3`）。
+适配 DSH `0.4.0-rc.2`（`engines.dsh: ^0.4.0-rc.2`）。
+
+从 `0.3.x` 升级：设置页位置、配置字段与拦截行为均不变，插件改用 DSH 0.4 的版本范围，并将 `@deepseek-ai/schemastery` 对齐到宿主使用的 `~3.21.0`。
 
 从 `0.2.x` 升级：设置页位置与配置字段不变，继续沿用插件条目自身的 `Config` schema。导航栏的分支图标改为通过宿主官方的 `settings.section.icon` 槽注册（按 `settings.section` 的 `id` 匹配），不再用 `MutationObserver` 给导航行打标记或注入 CSS 掩码。
 

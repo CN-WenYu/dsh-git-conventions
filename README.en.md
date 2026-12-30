@@ -1,6 +1,8 @@
 # dsh-git-conventions
 
-Built for DSH `0.3.0-rc.3` (`engines.dsh: ^0.3.0-rc.3`).
+Built for DSH `0.4.0-rc.2` (`engines.dsh: ^0.4.0-rc.2`).
+
+Upgrading from `0.3.x`: the settings page location, configuration fields, and interception behavior are unchanged; the plugin now targets DSH 0.4's version range and aligns `@deepseek-ai/schemastery` to the host's `~3.21.0`.
 
 Upgrading from `0.2.x`: the settings page and its configuration fields are unchanged; the plugin still uses its own `Config` schema. The branch glyph in the navigation rail is now contributed through the host's official `settings.section.icon` slot (matched by the `settings.section` id) instead of marking nav rows with a `MutationObserver` and a CSS mask.
 
